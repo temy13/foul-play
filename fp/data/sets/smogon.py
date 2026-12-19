@@ -70,6 +70,11 @@ class SmogonSets(PokemonSets):
                         month_delta=2,
                     )
                 )
+            if r.status_code != 200:
+                raise FileNotFoundError(
+                    f"no Smogon usage stats for {cache_file_name} ({r.status_code}); "
+                    f"put a chaos stats file at {cache_file} to supply them"
+                )
             infos = r.json()["data"]
             with open(cache_file, "w") as f:
                 json.dump(infos, f)
@@ -95,11 +100,15 @@ class SmogonSets(PokemonSets):
                 ] = teammate_count
 
             pokedex_info = pokedex[normalized_name]
+            # a forme reached from several (e.g. Zygarde-Mega) lists them all
+            battle_only = pokedex_info.get("battleOnly", "")
+            if not isinstance(battle_only, list):
+                battle_only = [battle_only]
             # if `pkmn_names` is provided, only find data on pkmn in that list
             if (
                 pkmn_names
                 and normalized_name not in pkmn_names
-                and normalize_name(pokedex_info.get("battleOnly", "")) not in pkmn_names
+                and all(normalize_name(b) not in pkmn_names for b in battle_only)
                 and normalize_name(pokedex_info.get("baseSpecies", ""))
                 not in pkmn_names
                 and not self._pokemon_is_similar(normalized_name, pkmn_names)
