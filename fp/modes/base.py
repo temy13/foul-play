@@ -71,9 +71,10 @@ class BattleMode:
         if battle.mode.name == BattleType.BSS and battle.team_preview:
             to_mega = mega_formes_to_select_from
         else:
+            weights = [i[2] for i in mega_formes_to_select_from]
             to_mega = random.choices(
                 mega_formes_to_select_from,
-                weights=[i[2] for i in mega_formes_to_select_from],
+                weights=weights if sum(weights) > 0 else None,
             )
 
         mega_applied = {}

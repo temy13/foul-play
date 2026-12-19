@@ -113,11 +113,11 @@ class TestSmogonDatasets:
         self.smogon_sets.add_new_pokemon("azelf")
         assert len_after_pop == len(self.smogon_sets.pkmn_sets["dragonite"])
 
-    def test_get_raw_count_returns_none_for_unknown_pokemon(self):
+    def test_get_raw_count_returns_zero_for_unknown_pokemon(self):
         self.smogon_sets.initialize(
             FormatSpec.from_format_string("gen4ou"), {"dragonite"}
         )
-        assert self.smogon_sets.get_raw_count("not_a_real_pokemon") is None
+        assert self.smogon_sets.get_raw_count("not_a_real_pokemon") == 0
 
     def test_get_raw_count_returns_count_for_known_pokemon(self):
         self.smogon_sets.initialize(
