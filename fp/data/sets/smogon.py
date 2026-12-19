@@ -302,15 +302,12 @@ class SmogonSets(PokemonSets):
             MOVES_STRING, []
         )
 
-    def get_raw_count(self, pkmn_name) -> int | None:
+    def get_raw_count(self, pkmn_name) -> int:
+        # a forme missing from the stats was not used: a mega forme no set holds is often left out of them
         if pkmn_name not in self.all_pkmn_counts:
-            return None
+            return 0
 
         return self.all_pkmn_counts[pkmn_name][RAW_COUNT]
 
     def mega_lower_usage_than_non_mega(self, pkmn_name, pkmn_mega_name) -> bool:
-        non_mega_raw_count = self.get_raw_count(pkmn_name)
-        mega_raw_count = self.get_raw_count(pkmn_mega_name)
-        if non_mega_raw_count is not None and mega_raw_count is not None:
-            return mega_raw_count < non_mega_raw_count
-        return False
+        return self.get_raw_count(pkmn_mega_name) < self.get_raw_count(pkmn_name)

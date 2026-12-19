@@ -1,5 +1,8 @@
+import pytest
+
 from fp.battle.state import Battle, Pokemon
 from fp.data.sets.smogon import SmogonSets
+from fp.modes.bss import BSSMode
 from fp.modes.standard_battle import StandardBattleMode
 
 
@@ -17,24 +20,33 @@ def stats_entry(raw_count):
 
 
 class TestMegaMissingFromUsageStats:
-    def _battle(self):
+    def _battle(self, mode):
         battle = Battle(None)
         battle.generation = "gen9"
-        battle.mode = StandardBattleMode()
+        battle.mode = mode
         battle.team_preview = False
         battle.opponent.active = Pokemon("charizard", 100)
+        battle.opponent.active.revealed = True
         return battle
 
-    def test_mega_without_a_count_is_treated_as_unused(self):
-        battle, sets = self._battle(), SmogonSets()
-        sets.all_pkmn_counts = {"charizard": {"raw_count": 100}}
-        formes = battle.mode.opponent_possible_mega_evolutions(battle, sets)
-        assert [count for *_, count in formes] == [0, 0]
+    def _sets(self, counts):
+        sets = SmogonSets()
+        sets.all_pkmn_counts = {name: {"raw_count": n} for name, n in counts.items()}
+        return sets
 
-    def test_sampling_works_when_no_mega_has_a_count(self):
-        battle, sets = self._battle(), SmogonSets()
-        sets.all_pkmn_counts = {"charizard": {"raw_count": 100}}
-        battle.mode.sample_mega_evolution(battle, 0, sets)
+    @pytest.mark.parametrize("mode", [StandardBattleMode, BSSMode])
+    def test_mega_missing_from_the_stats_is_not_assumed(self, mode):
+        battle = self._battle(mode())
+        sets = self._sets({"charizard": 20, "charizardmegay": 30})
+        formes = battle.mode.opponent_possible_mega_evolutions(battle, sets)
+        assert [(mega, count) for _, (mega, _), count in formes] == [
+            ("charizardmegay", 30)
+        ]
+
+    @pytest.mark.parametrize("mode", [StandardBattleMode, BSSMode])
+    def test_sampling_works_when_no_forme_has_a_count(self, mode):
+        battle = self._battle(mode())
+        battle.mode.sample_mega_evolution(battle, 0, self._sets({}))
         assert battle.opponent.active.item in ("charizarditex", "charizarditey")
 
 

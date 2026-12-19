@@ -44,8 +44,7 @@ class BattleMode:
         for pkmn, possible_mega_evos in mega_formes.items():
             for mega_info in possible_mega_evos:
                 if not smogon_sets.mega_lower_usage_than_non_mega(pkmn, mega_info[0]):
-                    # a mega forme missing from the usage stats has no count: treat it as unused
-                    mega_usage_rate = smogon_sets.get_raw_count(mega_info[0]) or 0
+                    mega_usage_rate = smogon_sets.get_raw_count(mega_info[0])
                     mega_formes_to_select_from.append(
                         (pkmn, mega_info, mega_usage_rate)
                     )
