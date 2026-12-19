@@ -92,6 +92,12 @@ class PSWebsocketClient:
 
         guest_login = self.password is None
 
+        if guest_login and "localhost" in self.address:
+            # a local server run with --no-security takes any assertion; nothing goes to the public login server
+            await self.send_message("", ["/trn " + self.username + ",0,"])
+            logger.info("Successfully logged in (local)")
+            await asyncio.sleep(3)
+            return self.username
         if guest_login:
             response = requests.post(
                 self.login_uri,
