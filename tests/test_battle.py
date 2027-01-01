@@ -22,6 +22,12 @@ class TestPokemon:
             ("charizardmegay", "charizarditey"),
         ]
 
+    def test_get_mega_formes_mega_z(self):
+        assert Pokemon("lucario", 100).get_mega_pkmn_info() == [
+            ("lucariomega", "lucarionite"),
+            ("lucariomegaz", "lucarionitez"),
+        ]
+
     def test_get_mega_formes_none(self):
         assert Pokemon("umbreon", 100).get_mega_pkmn_info() == []
 
