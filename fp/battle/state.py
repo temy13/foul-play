@@ -669,6 +669,7 @@ class Pokemon:
             f"{self.name}mega",
             f"{self.name}megax",
             f"{self.name}megay",
+            f"{self.name}megaz",
         ]
         for mega_forme in potential_megas:
             if mega_forme in pokedex:
